@@ -1,0 +1,132 @@
+<div class="productos-container">
+  <header class="page-header">
+    <h1>Gestión de Productos</h1>
+    <button class="btn-primary" (click)="abrirModal()">+ Nuevo Producto</button>
+  </header>
+
+  <!-- Resumen de inventario -->
+  <div class="inventario-resumen">
+    <div class="resumen-card disponibles">
+      <div class="resumen-icon">✅</div>
+      <div class="resumen-info">
+        <h3>Disponibles</h3>
+        <span class="numero">{{ getProductosDisponibles().length }}</span>
+      </div>
+    </div>
+    <div class="resumen-card agotados">
+      <div class="resumen-icon">❌</div>
+      <div class="resumen-info">
+        <h3>Agotados</h3>
+        <span class="numero">{{ getProductosAgotados().length }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-container">
+    <table class="productos-table">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Categoría</th>
+          <th>Color</th>
+          <th>Stock</th>
+          <th>Mín.</th>
+          <th>Precio</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let producto of productos" [ngClass]="getEstadoStock(producto)">
+          <td>{{ producto.nombre }}</td>
+          <td>
+            <span class="categoria-badge" [ngClass]="'categoria-' + producto.categoria">
+              {{ getCategoriaLabel(producto.categoria) }}
+            </span>
+          </td>
+          <td>
+            <span *ngIf="producto.color" class="color-badge">{{ producto.color }}</span>
+            <span *ngIf="!producto.color">-</span>
+          </td>
+          <td>
+            <span class="stock-numero" [ngClass]="getEstadoStock(producto)">
+              {{ producto.cantidad }}
+            </span>
+          </td>
+          <td>{{ producto.cantidadMinima }}</td>
+          <td>${{ producto.precio | number }}</td>
+          <td>
+            <span class="estado-badge" [ngClass]="getEstadoStock(producto)">
+              {{ getEstadoStock(producto) === 'agotado' ? 'Agotado' : 
+                 getEstadoStock(producto) === 'bajo' ? 'Stock Bajo' : 'Disponible' }}
+            </span>
+          </td>
+          <td class="acciones">
+            <button class="btn-edit" (click)="abrirModal(producto)">✏️</button>
+            <button class="btn-delete" (click)="eliminarProducto(producto.id)">🗑️</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Modal para crear/editar producto -->
+  <div class="modal-overlay" *ngIf="mostrarModal" (click)="cerrarModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ productoEditando ? 'Editar Producto' : 'Nuevo Producto' }}</h2>
+        <button class="close-btn" (click)="cerrarModal()">×</button>
+      </div>
+      
+      <form class="modal-form" (ngSubmit)="guardarProducto()">
+        <div class="form-group">
+          <label>Nombre del Producto:</label>
+          <input type="text" [(ngModel)]="nuevoProducto.nombre" name="nombre" required>
+        </div>
+
+        <div class="form-group">
+          <label>Categoría:</label>
+          <select [(ngModel)]="nuevoProducto.categoria" name="categoria" required>
+            <option *ngFor="let categoria of categorias" [value]="categoria.value">
+              {{ categoria.label }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group" *ngIf="nuevoProducto.categoria === 'tinte'">
+          <label>Color:</label>
+          <input type="text" [(ngModel)]="nuevoProducto.color" name="color" placeholder="Ej: Rojo, Rubio, Castaño">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Cantidad en Stock:</label>
+            <input type="number" [(ngModel)]="nuevoProducto.cantidad" name="cantidad" min="0" required>
+          </div>
+
+          <div class="form-group">
+            <label>Cantidad Mínima:</label>
+            <input type="number" [(ngModel)]="nuevoProducto.cantidadMinima" name="cantidadMinima" min="1" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Precio:</label>
+          <input type="number" [(ngModel)]="nuevoProducto.precio" name="precio" min="0" required>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="nuevoProducto.activo" name="activo">
+            Producto activo
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" (click)="cerrarModal()">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

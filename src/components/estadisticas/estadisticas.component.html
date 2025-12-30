@@ -1,0 +1,128 @@
+<div class="estadisticas-container">
+  <header class="page-header">
+    <h1>Estadísticas de Aforo</h1>
+    <div class="vista-selector">
+      <button 
+        class="btn-vista" 
+        [class.active]="vistaActual === 'diario'"
+        (click)="cambiarVista('diario')">
+        Diario
+      </button>
+      <button 
+        class="btn-vista" 
+        [class.active]="vistaActual === 'semanal'"
+        (click)="cambiarVista('semanal')">
+        Semanal
+      </button>
+      <button 
+        class="btn-vista" 
+        [class.active]="vistaActual === 'mensual'"
+        (click)="cambiarVista('mensual')">
+        Mensual
+      </button>
+    </div>
+  </header>
+
+  <!-- Métricas resumen -->
+  <div class="metricas-grid">
+    <div class="metrica-card">
+      <div class="metrica-icon">📊</div>
+      <div class="metrica-info">
+        <h3>Promedio de Aforo</h3>
+        <div class="metrica-valor">{{ getPromedioAforo() }}%</div>
+      </div>
+    </div>
+
+    <div class="metrica-card">
+      <div class="metrica-icon">📅</div>
+      <div class="metrica-info">
+        <h3>Total de Citas</h3>
+        <div class="metrica-valor">{{ getTotalCitas() }}</div>
+      </div>
+    </div>
+
+    <div class="metrica-card">
+      <div class="metrica-icon">🔥</div>
+      <div class="metrica-info">
+        <h3>Pico Máximo</h3>
+        <div class="metrica-valor">{{ getMaxAforo().aforo }}%</div>
+        <div class="metrica-detalle">{{ getMaxAforo().fecha }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gráfica de barras -->
+  <div class="grafica-container">
+    <h2>Aforo por {{ vistaActual === 'diario' ? 'Día' : vistaActual === 'semanal' ? 'Semana' : 'Mes' }}</h2>
+    
+    <div class="grafica">
+      <div class="grafica-eje-y">
+        <span>100%</span>
+        <span>75%</span>
+        <span>50%</span>
+        <span>25%</span>
+        <span>0%</span>
+      </div>
+      
+      <div class="grafica-barras">
+        <div class="barra-container" *ngFor="let estadistica of getEstadisticasActuales()">
+          <div 
+            class="barra" 
+            [style.height]="getBarHeight(estadistica.aforo)"
+            [style.background-color]="getColorAforo(estadistica.aforo)">
+            <div class="barra-valor">{{ estadistica.aforo }}%</div>
+          </div>
+          <div class="barra-label">{{ estadistica.fecha }}</div>
+          <div class="barra-citas">{{ estadistica.citas }} citas</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla de datos -->
+  <div class="tabla-container">
+    <h2>Datos Detallados</h2>
+    <table class="estadisticas-table">
+      <thead>
+        <tr>
+          <th>Período</th>
+          <th>Aforo (%)</th>
+          <th>Citas</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let estadistica of getEstadisticasActuales()">
+          <td>{{ estadistica.fecha }}</td>
+          <td>
+            <div class="aforo-cell">
+              <span class="aforo-numero">{{ estadistica.aforo }}%</span>
+              <div class="aforo-barra">
+                <div 
+                  class="aforo-fill" 
+                  [style.width]="estadistica.aforo + '%'"
+                  [style.background-color]="getColorAforo(estadistica.aforo)">
+                </div>
+              </div>
+            </div>
+          </td>
+          <td>{{ estadistica.citas }}</td>
+          <td>
+            <span 
+              class="estado-badge"
+              [ngClass]="{
+                'alto': estadistica.aforo >= 90,
+                'medio-alto': estadistica.aforo >= 75 && estadistica.aforo < 90,
+                'medio': estadistica.aforo >= 50 && estadistica.aforo < 75,
+                'bajo': estadistica.aforo < 50
+              }">
+              {{ estadistica.aforo >= 90 ? 'Muy Alto' : 
+                 estadistica.aforo >= 75 ? 'Alto' : 
+                 estadistica.aforo >= 50 ? 'Medio' : 'Bajo' }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

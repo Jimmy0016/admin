@@ -1,0 +1,128 @@
+<div class="citas-detalle-container">
+  <header class="page-header">
+    <div class="header-info">
+      <h1>Citas del Día</h1>
+      <p class="fecha-actual">{{ fechaSeleccionada | date:'fullDate':'es' }}</p>
+    </div>
+    <div class="metricas-resumen">
+      <div class="metrica-item">
+        <span class="metrica-numero">{{ getTotalCitas() }}</span>
+        <span class="metrica-label">Total</span>
+      </div>
+      <div class="metrica-item">
+        <span class="metrica-numero">{{ getCitasConfirmadas() }}</span>
+        <span class="metrica-label">Confirmadas</span>
+      </div>
+      <div class="metrica-item">
+        <span class="metrica-numero">{{ getCitasAtendidas() }}</span>
+        <span class="metrica-label">Atendidas</span>
+      </div>
+      <div class="metrica-item">
+        <span class="metrica-numero">${{ getIngresosTotales() | number }}</span>
+        <span class="metrica-label">Ingresos</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="contenido-principal">
+    <!-- Timeline de citas -->
+    <div class="timeline-container">
+      <h2>Cronograma del Día</h2>
+      <div class="timeline">
+        <div class="cita-timeline" *ngFor="let cita of citasDelDia">
+          <div class="timeline-hora">
+            <span class="hora">{{ cita.hora }}</span>
+            <span class="duracion">{{ formatearDuracion(cita.duracion) }}</span>
+          </div>
+          
+          <div class="timeline-linea">
+            <div class="timeline-punto" [ngClass]="getEstadoClass(cita.estado)"></div>
+            <div class="timeline-conector"></div>
+          </div>
+          
+          <div class="timeline-contenido">
+            <div class="cita-card" [ngClass]="getEstadoClass(cita.estado)">
+              <div class="cita-header">
+                <h3>{{ cita.cliente }}</h3>
+                <span class="cita-valor">${{ cita.valor | number }}</span>
+              </div>
+              
+              <div class="cita-info">
+                <p class="servicio">{{ cita.servicio }}</p>
+                <p class="telefono">📞 {{ cita.telefono }}</p>
+                <p class="notas" *ngIf="cita.notas">💬 {{ cita.notas }}</p>
+              </div>
+              
+              <div class="cita-acciones">
+                <div class="estado-actual">
+                  <span class="estado-badge" [ngClass]="getEstadoClass(cita.estado)">
+                    {{ getEstadoLabel(cita.estado) }}
+                  </span>
+                </div>
+                
+                <div class="botones-estado" *ngIf="cita.estado !== 'atendido'">
+                  <button 
+                    class="btn-estado btn-confirmar"
+                    *ngIf="cita.estado === 'no_confirmado'"
+                    (click)="cambiarEstado(cita, 'confirmado')">
+                    ✓ Confirmar
+                  </button>
+                  
+                  <button 
+                    class="btn-estado btn-atender"
+                    *ngIf="cita.estado === 'confirmado'"
+                    (click)="cambiarEstado(cita, 'atendido')">
+                    ✓ Atendido
+                  </button>
+                  
+                  <button 
+                    class="btn-estado btn-cancelar"
+                    *ngIf="cita.estado !== 'no_asistira'"
+                    (click)="cambiarEstado(cita, 'no_asistira')">
+                    ✗ No asistirá
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Resumen estadístico -->
+    <div class="resumen-estadistico">
+      <h2>Resumen del Día</h2>
+      
+      <div class="estadisticas-cards">
+        <div class="stat-card ocupacion">
+          <div class="stat-icon">📊</div>
+          <div class="stat-info">
+            <h3>Ocupación</h3>
+            <div class="stat-valor">{{ (getCitasAtendidas() / getTotalCitas() * 100) | number:'1.0-0' }}%</div>
+            <p>{{ getCitasAtendidas() }} de {{ getTotalCitas() }} citas</p>
+          </div>
+        </div>
+
+        <div class="stat-card ingresos">
+          <div class="stat-icon">💰</div>
+          <div class="stat-info">
+            <h3>Ingresos</h3>
+            <div class="stat-valor">${{ getIngresosTotales() | number }}</div>
+            <p>Solo citas atendidas</p>
+          </div>
+        </div>
+
+        <div class="stat-card tiempo">
+          <div class="stat-icon">⏱️</div>
+          <div class="stat-info">
+            <h3>Tiempo Total</h3>
+            <div class="stat-valor">
+              {{ getTiempoTotal() }}
+            </div>
+            <p>Duración programada</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

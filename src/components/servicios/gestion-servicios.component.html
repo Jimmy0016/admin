@@ -1,0 +1,101 @@
+<div class="gestion-container">
+  <header class="page-header">
+    <h1>Gestión de Servicios</h1>
+    <button class="btn-primary" (click)="abrirModal()">+ Nuevo Servicio</button>
+  </header>
+
+  <div class="table-container">
+    <table class="servicios-table">
+      <thead>
+        <tr>
+          <th>Servicio</th>
+          <th>Categoría</th>
+          <th>Género</th>
+          <th>Valor</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let servicio of servicios">
+          <td>{{ servicio.nombre }}</td>
+          <td>
+            <span class="categoria-badge" [ngClass]="'categoria-' + servicio.categoria">
+              {{ getCategoriaLabel(servicio.categoria) }}
+            </span>
+          </td>
+          <td>
+            <span class="genero-badge" [ngClass]="'genero-' + servicio.genero">
+              {{ getGeneroLabel(servicio.genero) }}
+            </span>
+          </td>
+          <td>${{ servicio.valor | number }}</td>
+          <td>
+            <button 
+              class="estado-toggle" 
+              [ngClass]="servicio.activo ? 'activo' : 'inactivo'"
+              (click)="toggleEstado(servicio)">
+              {{ servicio.activo ? 'Activo' : 'Inactivo' }}
+            </button>
+          </td>
+          <td class="acciones">
+            <button class="btn-edit" (click)="abrirModal(servicio)">✏️</button>
+            <button class="btn-delete" (click)="eliminarServicio(servicio.id)">🗑️</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Modal para crear/editar servicio -->
+  <div class="modal-overlay" *ngIf="mostrarModal" (click)="cerrarModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ servicioEditando ? 'Editar Servicio' : 'Nuevo Servicio' }}</h2>
+        <button class="close-btn" (click)="cerrarModal()">×</button>
+      </div>
+      
+      <form class="modal-form" (ngSubmit)="guardarServicio()">
+        <div class="form-group">
+          <label>Nombre del Servicio:</label>
+          <input type="text" [(ngModel)]="nuevoServicio.nombre" name="nombre" required>
+        </div>
+
+        <div class="form-group">
+          <label>Categoría:</label>
+          <select [(ngModel)]="nuevoServicio.categoria" name="categoria" required>
+            <option *ngFor="let categoria of categorias" [value]="categoria.value">
+              {{ categoria.label }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Género:</label>
+          <select [(ngModel)]="nuevoServicio.genero" name="genero" required>
+            <option *ngFor="let genero of generos" [value]="genero.value">
+              {{ genero.label }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Valor:</label>
+          <input type="number" [(ngModel)]="nuevoServicio.valor" name="valor" required>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="nuevoServicio.activo" name="activo">
+            Servicio activo
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" (click)="cerrarModal()">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

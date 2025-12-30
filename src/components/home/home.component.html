@@ -1,0 +1,66 @@
+<div class="home-container">
+  <!-- Header -->
+  <header class="header">
+    <h1>Admin Peluquería</h1>
+    <p class="fecha">{{ currentDate | date:'fullDate':'es' }}</p>
+  </header>
+
+  <!-- Grid de módulos -->
+  <main class="modulos-grid">
+    <!-- Citas del día -->
+    <div class="modulo-card citas" (click)="verCitas()">
+      <div class="modulo-icon">📅</div>
+      <h3>Citas del Día</h3>
+      <div class="modulo-info">
+        <span class="numero">{{ citasHoy }}</span>
+        <span class="label">citas programadas</span>
+      </div>
+    </div>
+
+    <!-- Gestión de Citas -->
+    <div class="modulo-card gestion-citas" (click)="navegarA('/gestion-citas')">
+      <div class="modulo-icon">📋</div>
+      <h3>Gestión de Citas</h3>
+      <div class="modulo-info">
+        <span class="descripcion">Crear, editar y administrar citas</span>
+      </div>
+    </div>
+
+    <!-- Gestión de Servicios -->
+    <div class="modulo-card servicios" (click)="navegarA('/gestion-servicios')">
+      <div class="modulo-icon">💇‍♀️</div>
+      <h3>Servicios</h3>
+      <div class="modulo-info">
+        <span class="descripcion">Catálogo de servicios</span>
+      </div>
+    </div>
+
+    <!-- Gestión de Productos -->
+    <div class="modulo-card productos" (click)="navegarA('/gestion-productos')">
+      <div class="modulo-icon">🧴</div>
+      <h3>Productos</h3>
+      <div class="modulo-info">
+        <span class="descripcion">Inventario y stock</span>
+      </div>
+    </div>
+
+    <!-- Gestión de Clientes -->
+    <div class="modulo-card clientes" (click)="navegarA('/gestion-clientes')">
+      <div class="modulo-icon">👥</div>
+      <h3>Clientes</h3>
+      <div class="modulo-info">
+        <span class="descripcion">Base de datos de clientes</span>
+      </div>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="modulo-card estadisticas" (click)="verEstadisticas()">
+      <div class="modulo-icon">📊</div>
+      <h3>Estadísticas</h3>
+      <div class="modulo-info">
+        <span class="numero">{{ aforoHoy }}%</span>
+        <span class="label">aforo actual</span>
+      </div>
+    </div>
+  </main>
+</div>

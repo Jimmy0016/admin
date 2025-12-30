@@ -1,0 +1,96 @@
+<div class="gestion-container">
+  <header class="page-header">
+    <h1>Gestión de Citas</h1>
+    <button class="btn-primary" (click)="abrirModal()">+ Nueva Cita</button>
+  </header>
+
+  <div class="table-container">
+    <table class="citas-table">
+      <thead>
+        <tr>
+          <th>Cliente</th>
+          <th>Fecha</th>
+          <th>Hora</th>
+          <th>Servicio</th>
+          <th>Estado</th>
+          <th>Valor</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let cita of citas">
+          <td>{{ cita.cliente }}</td>
+          <td>{{ cita.fecha | date:'dd/MM/yyyy' }}</td>
+          <td>{{ cita.hora }}</td>
+          <td>{{ cita.servicio }}</td>
+          <td>
+            <span class="estado-badge" [ngClass]="getEstadoClass(cita.estado)">
+              {{ cita.estado.replace('_', ' ') | titlecase }}
+            </span>
+          </td>
+          <td>${{ cita.valor | number }}</td>
+          <td class="acciones">
+            <button class="btn-edit" (click)="abrirModal(cita)">✏️</button>
+            <button class="btn-delete" (click)="eliminarCita(cita.id)">🗑️</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Modal para crear/editar cita -->
+  <div class="modal-overlay" *ngIf="mostrarModal" (click)="cerrarModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ citaEditando ? 'Editar Cita' : 'Nueva Cita' }}</h2>
+        <button class="close-btn" (click)="cerrarModal()">×</button>
+      </div>
+      
+      <form class="modal-form" (ngSubmit)="guardarCita()">
+        <div class="form-group">
+          <label>Cliente:</label>
+          <input type="text" [(ngModel)]="nuevaCita.cliente" name="cliente" required>
+        </div>
+
+        <div class="form-group">
+          <label>Fecha:</label>
+          <input type="date" [(ngModel)]="nuevaCita.fecha" name="fecha" required>
+        </div>
+
+        <div class="form-group">
+          <label>Hora:</label>
+          <input type="time" [(ngModel)]="nuevaCita.hora" name="hora" required>
+        </div>
+
+        <div class="form-group">
+          <label>Servicio:</label>
+          <select [(ngModel)]="nuevaCita.servicio" name="servicio" required>
+            <option value="">Seleccionar servicio</option>
+            <option *ngFor="let servicio of serviciosDisponibles" [value]="servicio">
+              {{ servicio }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Estado:</label>
+          <select [(ngModel)]="nuevaCita.estado" name="estado" required>
+            <option *ngFor="let estado of estadosDisponibles" [value]="estado">
+              {{ estado.replace('_', ' ') | titlecase }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Valor:</label>
+          <input type="number" [(ngModel)]="nuevaCita.valor" name="valor" required>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" (click)="cerrarModal()">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
